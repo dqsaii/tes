@@ -1,0 +1,19 @@
+name: Build Hook Dylib
+on: workflow_dispatch
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build dylib
+        run: |
+          SDK=$(xcrun --sdk iphoneos --show-sdk-path)
+          clang -dynamiclib -arch arm64 -fobjc-arc \
+            -isysroot "$SDK" -miphoneos-version-min=14.0 \
+            -framework Foundation \
+            hook.m -o VersionHook.dylib
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VersionHook.dylib
+          path: VersionHook.dylib
